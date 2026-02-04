@@ -28,7 +28,7 @@
                 <h5 class="mb-0 fw-bold">
                     <i class="bi bi-people-fill text-primary"></i> Student Management
                 </h5>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#userModal">
+                <button id="add" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#userModal">
                     <i class="bi bi-plus-circle"></i> Add Student
                 </button>
             </div>
@@ -62,7 +62,7 @@
                             <img src='images/{$row['profile']}' width='40' class='rounded-circle'>
                         </td>
                         <td>
-                            <button name='update' value='{$row['id']}' class='btn btn-sm btn-outline-warning'>
+                            <button name='edit' value='{$row['id']}' class='btn btn-sm btn-outline-warning' data-bs-toggle='modal' data-bs-target='#userModal'>
                                 <i class='bi bi-pencil-square'></i>
                             </button>
                             <form action='delete.php' method='post' style='display:inline-block;'>
@@ -71,6 +71,7 @@
                                     <i class='bi bi-trash'></i>
                                     </button>
                             </form>
+                         </td>
                     </tr>
                     ";
                         }
@@ -97,6 +98,7 @@
                     <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmfgEsISgcMna9mdI-t_XY7o-WkAI0ctitvg&s" alt="" class="img-thumbnail mx-auto d-block mt-3 rounded-circle" width="50">
                     <div class="modal-body">
                         <div class="row">
+                            <input type="text" name="id" id="id">
                             <div class="col-md-6 mb-3">
                                 <label>Name</label>
                                 <input type="text" id="name" name="name" class="form-control" required>
@@ -118,14 +120,13 @@
                     </div>
 
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" id="close" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                         <button type="button" id="save" class="btn btn-success" data-bs-dismiss="modal">
                             <i class="bi bi-save"></i> Save
                         </button>
+                        <button type="button" id="update" name="update" class="btn btn-warning" data-bs-dismiss="modal">Update</button>
                     </div>
-
                 </form>
-
             </div>
         </div>
     </div>
@@ -175,5 +176,51 @@
                 }
             });
         });
+        $('#add').click(function() {
+            $('#save').show()
+            $('#update').hide()
+            $('#form').attr('action', 'insert.php')
+            $('#form').trigger('reset')
+        });
+        $(document).on('click', 'button[name="edit"]', function() {
+            $('#save').hide()
+            $('#update').show()
+            $('.modal-title').text('Update Student')
+            $('#form').attr('action', 'update.php')
+            const row = $(this).closest('tr');
+            const id = row.find('td:eq(0)').text().trim()
+            const name = row.find('td:eq(1)').text().trim()
+            const gender = row.find('td:eq(2)').text().trim()
+
+            $('#id').val(id)
+            $('#name').val(name)
+            $('#gender').val(gender)
+            // $('#profile').val(image)
+            $('#update').click(function() {
+                const name = $('#name').val();
+                const gender = $('#gender').val();
+                const profile = $('#profile')[0].files[0];
+                const imgurl = URL.createObjectURL(profile)
+                const formdata = new FormData();
+                formdata.append("name", name);
+                formdata.append("gender", gender);
+                formdata.append("image", profile);
+                $.ajax({
+                    url: 'update.php',
+                    method: 'POST',
+                    data: formdata,
+                    contentType: false,
+                    processData: false,
+                    success: function(response) {
+                        if (row.find('td:eq(0)').text().trim() == id) {
+                            row.find('td:eq(1)').text(name)
+                            row.find('td:eq(2)').text(gender)
+                            row.find('td:eq(3) img').attr('src', imgurl)
+                        }
+                    }
+                });
+            });
+
+        })
     });
 </script>
